@@ -47,6 +47,9 @@
 				.notFound(async (e) => {
 					toast.error(messageOf(e, 'Account not found'));
 				})
+				.error(429, async (e) => {
+					toast.error(messageOf(e, 'Too many attempts. Try again later.'));
+				})
 				.res(async (e) => {
 					const data = await e.json();
 					toast.success('Login Successfully!');

@@ -59,8 +59,11 @@ const publicRoutes = new Elysia()
 	.post(
 		'/course/enroll',
 		async ({ body, status }) => {
-			if (!(await findCourse(body.course_id))) {
-				return status(404, { message: 'Course not found' });
+			const course = await findCourse(body.course_id);
+			if (!course) return status(404, { message: 'Course not found' });
+			const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+			if (course.is_visible !== '1' || course.pastevent || course.course_date < today) {
+				return status(400, { message: 'Registration for this course is closed' });
 			}
 			// The unique constraint decides, so two simultaneous requests can't both get in.
 			const [enrollment] = await db()
