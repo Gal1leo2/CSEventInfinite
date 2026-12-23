@@ -22,7 +22,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
 	import { API, csrf, getErrorMessage } from '$lib/api';
-	import { dateParts, flag, formatCourseDate, seats, type Course } from '$lib/course';
+	import { courseStatus, dateParts, flag, formatCourseDate, seats, type Course } from '$lib/course';
 	import * as Accordion from '$lib/components/ui/accordion/index.js';
 	import * as Dialog from '$lib/components/ui/dialog';
 	import { Input } from '$lib/components/ui/input/index.js';
@@ -52,7 +52,7 @@
 				.get()
 				.json<Course[]>();
 
-			if (response.length === 0 || Number(response[0].is_visible) !== 1) {
+			if (response.length === 0 || courseStatus(response[0]) !== 'open') {
 				goto('/home');
 				return;
 			}

@@ -77,7 +77,8 @@
 
 	let tabs: Record<Tab, typeof listed>;
 	$: tabs = {
-		all: listed.filter(({ course }) => ['1', '2'].includes(visibility(course))),
+		// Finished courses move to Past by date, even if nobody has archived them yet.
+		all: listed.filter(({ course, past }) => !past && ['1', '2'].includes(visibility(course))),
 		open: listed.filter(({ status }) => status === 'open'),
 		closed: listed.filter(({ course, past }) => visibility(course) === '2' && !past),
 		past: listed.filter(({ past }) => past)
