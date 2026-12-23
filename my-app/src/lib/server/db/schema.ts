@@ -56,6 +56,13 @@ export const admins = pgTable('admin_cs', {
 	role: text().notNull().default('admin')
 });
 
+// Failed sign-ins per IP address, see $lib/server/login-limit
+export const loginAttempts = pgTable('login_attempts', {
+	ip: text().primaryKey(),
+	failures: integer().notNull(),
+	resets_at: timestamp({ withTimezone: true, mode: 'string' }).notNull()
+});
+
 export const certificateTemplates = pgTable('certificate_templates', {
 	id: uuid().primaryKey().defaultRandom(),
 	template_name: text().notNull(),
