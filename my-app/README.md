@@ -7,6 +7,8 @@ SvelteKit site and API for KMITL Computer Science short courses, deployed on Ver
   `src/routes/api/[...path]/+server.ts`.
 - **Database** is Neon Postgres. The Drizzle schema is `src/lib/server/db/schema.ts`; migrations are
   in `drizzle/`.
+- **Course posters** are in `static/courses`. A course's `course_img` can be a path there, such as
+  `/courses/36.webp`, or a full URL.
 - **Certificate files** (PDFs and template images) are in Supabase Storage.
 
 ## Development
