@@ -104,7 +104,7 @@
 		window.location.pathname = '/login';
 	};
 
-	// Calls this app's certificate API; the Supabase key lives on the server.
+	// Calls this app's certificate API; the storage key lives on the server.
 	async function certApi<T>(path: string, method: 'POST' | 'PATCH', body: unknown): Promise<T> {
 		const res = await fetch(path, {
 			method,

@@ -1,8 +1,9 @@
 import Wretch from 'wretch';
 
-export const API = import.meta.env.VITE_API_BASE_URL;
+// The Elysia app in $lib/server/api, served by this same site.
+export const API = '/api';
 
-// CSRF tokens are single-use on the backend, so every request fetches a fresh one.
+// CSRF tokens expire after an hour, so every request fetches a fresh one.
 export async function csrf(): Promise<string> {
 	try {
 		const res = await Wretch(`${API}/user/csrf-token`).get().json<{ csrfToken: string }>();

@@ -11,7 +11,8 @@ const config = {
 		// Deployed on Vercel. The function runtime follows the Node.js version set in the
 		// Vercel project (20.x, 22.x or 24.x).
 		// See https://svelte.dev/docs/kit/adapter-vercel for options.
-		adapter: adapter(),
+		// Functions run in Singapore, next to the Neon database.
+		adapter: adapter({ regions: ['sin1'] }),
 		alias:{
 			"@/*": "./src/lib/*",
 

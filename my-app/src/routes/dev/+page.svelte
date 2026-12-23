@@ -172,7 +172,7 @@
 	};
 
 	// Every mutation carries the admin token so the API can tell admins from anonymous
-	// callers, plus a fresh CSRF token (they are single-use on the backend).
+	// callers, plus a fresh CSRF token.
 	const mutationHeaders = async (): Promise<Record<string, string>> => ({
 		'X-CSRF-Token': await csrf(),
 		Authorization: `Bearer ${adminToken()}`
@@ -306,24 +306,10 @@
 				await patchCourse(editingId, payload);
 				toast.success('Course updated');
 			} else {
-				const created = await Wretch(`${API}/course/create`)
+				await Wretch(`${API}/course/create`)
 					.headers(await mutationHeaders())
 					.post(payload)
-					.json<Course>();
-
-				// POST /course/create hardcodes is_visible to '0' and ignores
-				// location_seats, so those two are written back straight away.
-				if (created?.course_id) {
-					try {
-						await patchCourse(created.course_id, {
-							is_visible: payload.is_visible,
-							location_seats: payload.location_seats
-						});
-					} catch (error) {
-						console.error(error);
-						toast.error('Course created, but visibility and seats did not save. Edit it to retry.');
-					}
-				}
+					.res();
 				toast.success('Course created');
 			}
 
