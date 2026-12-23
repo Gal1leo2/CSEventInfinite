@@ -1,38 +1,37 @@
-# create-svelte
+# CSEvent
 
-Everything you need to build a Svelte project, powered by [`create-svelte`](https://github.com/sveltejs/kit/tree/main/packages/create-svelte).
+SvelteKit site and API for KMITL Computer Science short courses, deployed on Vercel.
 
-## Creating a project
+- **Pages** are in `src/routes`.
+- **API** is an [Elysia](https://elysiajs.com) app in `src/lib/server/api`, served under `/api` by
+  `src/routes/api/[...path]/+server.ts`.
+- **Database** is Neon Postgres. The Drizzle schema is `src/lib/server/db/schema.ts`; migrations are
+  in `drizzle/`.
+- **Certificate files** (PDFs and template images) are in Supabase Storage.
 
-If you're seeing this, you've probably already done this step. Congrats!
-
-```bash
-# create a new project in the current directory
-npm create svelte@latest
-
-# create a new project in my-app
-npm create svelte@latest my-app
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+## Development
 
 ```bash
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+cp .env.example .env.local   # then fill it in
+pnpm install
+pnpm dev
 ```
 
-## Building
+## Database
 
-To create a production version of your app:
+After editing the schema, generate a migration and apply it. Commands read `DATABASE_URL` from
+`.env.local` unless it is already set in the shell.
 
 ```bash
-npm run build
+pnpm db:generate
+pnpm db:migrate
 ```
 
-You can preview the production build with `npm run preview`.
+## Admin accounts
 
-> To deploy your app, you may need to install an [adapter](https://kit.svelte.dev/docs/adapters) for your target environment.
+Passwords are stored hashed, so accounts are added with a script rather than by editing the table.
+Running it for an existing username resets that password. The role is `admin` (default) or `staff`.
+
+```bash
+pnpm admin:create <username> [admin|staff]
+```

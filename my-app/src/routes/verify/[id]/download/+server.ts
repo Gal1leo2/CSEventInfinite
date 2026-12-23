@@ -1,6 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { SAFE_ID, supabaseAdmin } from '$lib/server/supabase';
+import { findCertificate } from '$lib/server/certificates';
+import { storage } from '$lib/server/storage';
 
 // Storage writes the filename into a Content-Disposition header, so keep it ASCII.
 const asciiSlug = (value: string) =>
@@ -10,22 +11,14 @@ const asciiSlug = (value: string) =>
 		.slice(0, 80);
 
 export const GET: RequestHandler = async ({ params }) => {
-	if (!SAFE_ID.test(params.id)) error(404, 'Certificate not found');
-
-	const supabase = supabaseAdmin();
-	const { data: cert } = await supabase
-		.from('certificates')
-		.select('id, certificate_number, recipient_name, certificate_pdf_url')
-		.eq('id', params.id)
-		.maybeSingle();
-
+	const cert = await findCertificate(params.id);
 	if (!cert?.certificate_pdf_url) error(404, 'Certificate not found');
 
 	const label =
-		asciiSlug(cert.recipient_name ?? '') || asciiSlug(cert.certificate_number ?? '') || cert.id;
+		asciiSlug(cert.recipient_name) || asciiSlug(cert.certificate_number ?? '') || cert.id;
 
 	// A short-lived link to the private bucket; the browser downloads straight from storage.
-	const { data, error: signError } = await supabase.storage
+	const { data, error: signError } = await storage()
 		.from('certificates')
 		.createSignedUrl(cert.certificate_pdf_url, 60, { download: `certificate-${label}.pdf` });
 
